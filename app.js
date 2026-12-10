@@ -1,17 +1,13 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const app = express();
 
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/', (req, res) => {
-    res.send(`
-        <h1>BMI Calculator</h1>
-        <form method="POST" action="/calculate-bmi">
-            <input type="number" name="weight" placeholder="Weight (kg)" step="0.01" required>
-            <input type="number" name="height" placeholder="Height (m)" step="0.01" required>
-            <button type="submit">Calculate</button>
-        </form>
-    `);
+    res.sendFile(path.join(__dirname, 'HTML', 'index.html'));
 });
 
 app.post('/calculate-bmi', (req, res) => {
@@ -19,32 +15,33 @@ app.post('/calculate-bmi', (req, res) => {
     const height = parseFloat(req.body.height);
 
     if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
-        return res.status(400).send(`
-            <h1>Error</h1>
-            <p>Weight and height must be numbers greater than zero.</p>
-            <a href="/">Back</a>
-        `);
+        return res.status(400).sendFile(path.join(__dirname, 'HTML', 'error.html'));
     }
 
     const bmi = weight / (height * height);
 
     let category;
+    let cssClass;
     if (bmi < 18.5) {
         category = 'Underweight';
+        cssClass = 'underweight';
     } else if (bmi < 25) {
         category = 'Normal weight';
+        cssClass = 'normal';
     } else if (bmi < 30) {
         category = 'Overweight';
+        cssClass = 'overweight';
     } else {
         category = 'Obese';
+        cssClass = 'obese';
     }
 
-    res.send(`
-        <h1>Result</h1>
-        <p>Your BMI: ${bmi.toFixed(1)}</p>
-        <p>Category: ${category}</p>
-        <a href="/">Back</a>
-    `);
+    let html = fs.readFileSync(path.join(__dirname, 'HTML', 'results.html'), 'utf8');
+    html = html.replace('{{bmi}}', bmi.toFixed(1));
+    html = html.replace('{{category}}', category);
+    html = html.replace('{{cssClass}}', cssClass);
+
+    res.send(html);
 });
 
 app.listen(3000, () => {
