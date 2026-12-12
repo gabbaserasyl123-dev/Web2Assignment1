@@ -4,7 +4,7 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #f0f2f5;
+    background: linear-gradient(135deg, #dbeafe, #fce7f3);    
     margin: 0;
     min-height: 100vh;
     display: flex;
@@ -14,6 +14,7 @@ body {
 }
 
 .card {
+    position: relative;
     background: white;
     width: 100%;
     max-width: 400px;
@@ -82,6 +83,62 @@ a {
     border-radius: 8px;
 }
 
+/*DECORATION*/
+
+.sticker {
+    position: absolute;
+    font-size: 48px;
+    animation: float 3s ease-in-out infinite;
+}
+
+.sticker-top-right {
+    top: -24px;
+    right: -8px;
+    --tilt: 15deg;
+}
+
+.sticker-top-left {
+    top: -24px;
+    left: -8px;
+    --tilt: -15deg;
+    animation-delay: 1s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--tilt)); }
+    50%      { transform: translateY(-8px) rotate(var(--tilt)); }
+}
+
+.result-sticker {
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+
+
+
+.runner-emoji {
+    position: absolute;
+    bottom: -22px;
+    left: 0;
+    animation: run 6s linear infinite,
+        turn 6s steps(1) infinite,
+        bounce 0.4s ease-in-out infinite;}
+
+@keyframes run {
+    0%   { left: 0; }
+    50%  { left: calc(100% - 40px); }
+    100% { left: 0; }
+}
+
+@keyframes turn {
+    0%   { scale: -1 1; }
+    50%  { scale: 1 1; }
+}
+
+@keyframes bounce {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -6px; }
+}
 @media (max-width: 480px) {
     h1 {
         font-size: 22px;
